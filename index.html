@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>초대전쟁: 존재자들의 존재방식</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+/* ═══ THEME VARIABLES ═══ */
+[data-theme="light"] {
+  --bg: #faf8f4; --bg2: #f0ede7; --bg3: #e6e2db;
+  --card: #fff; --card2: #f8f6f2;
+  --text: #2a2824; --text2: #55524a; --text3: #8a8578;
+  --accent: #7b4ba0; --accent2: #5a3278; --accent-bg: rgba(123,75,160,0.06);
+  --border: #d8d3ca; --shadow: rgba(0,0,0,0.06);
+  --red: #a33; --blue: #3a6b8c; --green: #3a7a5a; --gold: #b8860b;
+  --tip-bg: #fff; --tip-border: #ccc; --tip-shadow: rgba(0,0,0,0.15);
+}
+[data-theme="dark"] {
+  --bg: #0e0e14; --bg2: #161622; --bg3: #1e1e30;
+  --card: #181828; --card2: #1c1c2e;
+  --text: #d0cec8; --text2: #9090a0; --text3: #666678;
+  --accent: #a07cdf; --accent2: #c4a8f0; --accent-bg: rgba(160,124,223,0.08);
+  --border: #2a2a3e; --shadow: rgba(0,0,0,0.3);
+  --red: #d45; --blue: #5a9ac0; --green: #5aaa7a; --gold: #dab040;
+  --tip-bg: #222238; --tip-border: #3a3a50; --tip-shadow: rgba(0,0,0,0.5);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 400; line-height: 2; font-size: 16px;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ─── THEME TOGGLE ─── */
+.theme-toggle {
+  position: fixed; top: 16px; right: 16px; z-index: 999;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; padding: 6px 14px;
+  cursor: pointer; font-size: 0.82em; color: var(--text2);
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: all 0.3s;
+  font-family: 'Noto Sans KR';
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+.wrap { max-width: 740px; margin: 0 auto; padding: 0 24px; }
+
+/* ─── COVER ─── */
+.cover {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: 60px 24px;
+}
+.cover h1 {
+  font-family: 'Noto Serif KR'; font-size: 3.4em; font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.cover .en { font-family: 'Noto Serif KR'; font-size: 1.1em; color: var(--accent); margin: 4px 0 28px; font-style: italic; }
+.cover .subtitle { font-size: 1.1em; color: var(--text3); letter-spacing: 0.15em; margin-bottom: 36px; }
+.divider { width: 50px; height: 1.5px; background: var(--accent); margin: 24px auto; }
+.cover .intro { font-size: 0.95em; color: var(--text2); max-width: 440px; line-height: 2.1; }
+.cover .intro em { color: var(--accent); font-style: normal; font-weight: 500; }
+
+/* ─── PART HEADERS ─── */
+.part { text-align: center; padding: 70px 0 28px; margin-bottom: 28px; }
+.part h2 { font-family: 'Noto Serif KR'; font-size: 1.55em; font-weight: 700; }
+.part .desc { color: var(--text3); margin-top: 10px; font-size: 0.9em; }
+
+p { margin-bottom: 17px; }
+strong { font-weight: 700; }
+em { color: var(--accent); font-style: normal; font-weight: 500; }
+blockquote {
+  border-left: 3px solid var(--accent); padding: 10px 18px; margin: 20px 0;
+  background: var(--accent-bg); font-family: 'Noto Serif KR';
+  color: var(--accent2); font-size: 0.95em; line-height: 1.9;
+}
+
+/* ─── CLICKABLE TERM TOOLTIPS ─── */
+.term {
+  color: var(--accent); font-weight: 500;
+  border-bottom: 1px dotted var(--accent);
+  cursor: pointer; position: relative;
+  transition: opacity 0.2s;
+}
+.term:hover { opacity: 0.8; }
+.tip {
+  display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%); width: 300px; max-width: 80vw;
+  background: var(--tip-bg); border: 1px solid var(--tip-border);
+  border-radius: 6px; padding: 12px 16px;
+  font-size: 0.85em; line-height: 1.7; color: var(--text2);
+  box-shadow: 0 4px 16px var(--tip-shadow);
+  z-index: 100; font-weight: 400;
+  font-family: 'Noto Sans KR';
+}
+.tip::after {
+  content: ''; position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: var(--tip-border);
+}
+.term.active .tip { display: block; }
+
+/* ─── RULES ─── */
+.rules {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 28px 30px; margin: 24px 0 40px;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.rule { display: flex; gap: 12px; margin-bottom: 12px; line-height: 1.8; }
+.rule-n { color: var(--accent); font-weight: 700; font-family: 'Noto Serif KR'; min-width: 18px; }
+.rule-new {
+  display: inline-block; background: var(--red); color: #fff;
+  font-size: 0.65em; padding: 1px 6px; border-radius: 3px;
+  margin-left: 5px; vertical-align: middle; font-weight: 700;
+}
+
+/* ─── CHARACTER CARDS ─── */
+.char {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 30px 32px; margin: 34px 0;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.char-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.char-name { font-family: 'Noto Serif KR'; font-size: 1.35em; font-weight: 700; }
+.char-rel { color: var(--text3); font-size: 0.86em; margin-top: 2px; }
+.tier {
+  display: inline-flex; align-items: center; padding: 4px 14px;
+  border-radius: 5px; font-weight: 700; font-size: 0.8em;
+  letter-spacing: 0.06em; color: #fff;
+}
+.t-sss { background: linear-gradient(135deg, #8a1a1a, #c44); }
+.t-ss { background: linear-gradient(135deg, #8a6a14, #c9a030); }
+.t-sp { background: linear-gradient(135deg, #2a5070, #4a88b8); }
+.t-s { background: linear-gradient(135deg, #3a5068, #5a7a98); }
+.t-a { background: linear-gradient(135deg, #3a6a4a, #5a9a6a); }
+.t-b { background: #666; }
+.t-x { background: #333; }
+
+.char-stats { display: flex; gap: 20px; margin-bottom: 14px; flex-wrap: wrap; font-size: 0.86em; }
+.sl { color: var(--accent); font-weight: 500; margin-right: 4px; }
+.sv { color: var(--text2); }
+.char-quote {
+  border-left: 3px solid var(--accent); padding: 8px 16px; margin: 14px 0;
+  font-family: 'Noto Serif KR'; color: var(--accent2); font-size: 0.93em;
+  background: var(--accent-bg);
+}
+.fbar { height: 4px; background: var(--bg3); border-radius: 2px; margin: 12px 0 6px; overflow: hidden; }
+.ffill { height: 100%; border-radius: 2px; }
+.ftxt { font-size: 0.76em; color: var(--text3); }
+.weak {
+  font-size: 0.86em; color: var(--text3); margin-top: 14px;
+  padding-top: 14px; border-top: 1px solid var(--bg3);
+}
+h3 {
+  font-family: 'Noto Serif KR'; font-size: 1.05em; color: var(--accent);
+  margin: 28px 0 12px; font-weight: 700;
+}
+
+/* ─── STORY ─── */
+.act { padding: 44px 0; border-bottom: 1px solid var(--border); }
+.act-title { font-family: 'Noto Serif KR'; font-size: 1.3em; font-weight: 700; margin-bottom: 6px; }
+.act-sub { color: var(--text3); font-size: 0.88em; margin-bottom: 22px; font-style: italic; }
+
+.box { border-radius: 6px; padding: 18px 22px; margin: 20px 0; }
+.box-clash { background: rgba(170,50,50,0.06); border: 1px solid rgba(170,50,50,0.15); }
+.box-ally { background: rgba(58,107,140,0.06); border: 1px solid rgba(58,107,140,0.15); }
+.box-phil { background: var(--accent-bg); border: 1px solid rgba(123,75,160,0.15); }
+.box-title { font-weight: 700; font-size: 0.8em; letter-spacing: 0.08em; margin-bottom: 8px; text-transform: uppercase; }
+.box-clash .box-title { color: var(--red); }
+.box-ally .box-title { color: var(--blue); }
+.box-phil .box-title { color: var(--accent); }
+
+/* ─── TIER TABLE ─── */
+.ttbl { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.88em; }
+.ttbl th { text-align: left; padding: 8px 10px; background: var(--bg2); color: var(--text3); font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid var(--border); }
+.ttbl td { padding: 8px 10px; border-bottom: 1px solid var(--bg3); vertical-align: top; }
+
+/* ─── ENDING ─── */
+.ending { text-align: center; padding: 70px 20px; }
+.ending p { font-family: 'Noto Serif KR'; color: var(--text2); font-size: 0.96em; margin-bottom: 10px; line-height: 2.2; }
+.ending .last { font-size: 1.25em; color: var(--text); font-weight: 700; margin-top: 32px; }
+.ending .cont { color: var(--text3); font-size: 0.82em; margin-top: 28px; }
+.sep { text-align: center; color: var(--text3); margin: 36px 0; letter-spacing: 0.5em; }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()">🌙 다크 / ☀️ 라이트</button>
+
+<!-- ═══ COVER ═══ -->
+<div class="cover">
+  <h1>초대전쟁</h1>
+  <div class="en">The First War</div>
+  <div class="subtitle">존재자들의 존재방식</div>
+  <div class="divider"></div>
+  <div class="intro">
+    20명의 종교적 존재자들이 존재 자체를 건 전쟁에 소환된다.<br><br>
+    이것은 누가 강한가의 이야기가 아니다.<br>
+    <em>어떻게 존재하는가의 이야기다.</em>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ═══ RULES ═══ -->
+<div class="part"><h2>전제</h2><div class="desc">알 수 없는 존재가 부여한 규칙</div></div>
+
+<div class="rules">
+  <div class="rule"><span class="rule-n">一</span><span>싸우지 않으면 본인 종교가 소멸하고, 신도 전원이 영구적으로 죽는다.</span></div>
+  <div class="rule"><span class="rule-n">二</span><span>상대를 무력화만 하고 죽이지 않으면, 본인 종교를 믿는 사람 전원이 영구적으로 죽고 부활이 불가하다.</span></div>
+  <div class="rule"><span class="rule-n">三</span><span>상대를 죽여야만 본인의 신도가 살아남는다.</span></div>
+  <div class="rule"><span class="rule-n">四</span><span>아브라함 계통 3종교(유대교·기독교·이슬람)의 야훼=하나님=알라는 동일 신으로, 세 팀에게 공평하게 지원한다.</span></div>
+  <div class="rule"><span class="rule-n">五</span><span>전장에서 누적 5일을 이탈하면 패배 처리 — 신도 전원과 참전자 본인이 영원히 소멸.<span class="rule-new">NEW</span></span></div>
+</div>
+
+<div class="box box-phil">
+  <div class="box-title">티어 산정 기준</div>
+  <p style="margin:0; font-size:0.9em;">경전 기준 최대 출력 + 전투 의지 + 교리 적합성 + <strong>신도 수</strong>의 종합 평가. 신도가 많을수록 패배의 대가가 크고, 그 절박함이 전투력으로 전환된다. 동시에 신앙의 총량이 채널링이나 신성 발현의 출력에 영향을 줄 수 있다. 티어는 외부 변수에 의해 변동되며, 낮은 티어가 높은 티어를 이기는 것은 충분히 가능하다.</p>
+</div>
+
+<!-- ═══ PART 1: CHARACTERS ═══ -->
+<div class="part"><h2>PART 1 — 참전자들</h2><div class="desc">20명의 존재자. 각자의 존재방식이 곧 전투 방식이다.</div></div>
+
+<!-- 01 KRISHNA -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">01. 크리슈나</div><div class="char-rel">힌두교</div></div>
+    <span class="tier t-sss">SSS</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 12억</span></div>
+    <div><span class="sl">본질</span><span class="sv">신이 인간 형태를 취한 존재</span></div>
+  </div>
+  <div class="fbar"><div class="ffill" style="width:50%; background:linear-gradient(90deg,var(--accent),var(--red));"></div></div>
+  <div class="ftxt">신도 12억 — 전체 2위. 패배 시 12억이 영원히 소멸.</div>
+
+  <div class="char-quote">"영혼은 태어나지도 죽지도 않는다. 검도 자를 수 없고, 불도 태울 수 없다. 네 의무를 행하라. 결과에 집착하지 마라."</div>
+
+  <p><span class="term" onclick="toggleTip(this)">비슈누<span class="tip">힌두교 3대 신(브라흐마-비슈누-시바) 중 "유지"를 담당하는 신. 우주가 위기에 처하면 아바타(화신)로 내려온다. 크리슈나는 8번째 아바타.</span></span>가 인간 세상에 내려온 8번째 <span class="term" onclick="toggleTip(this)">아바타<span class="tip">화신(化身). 신이 특정 목적을 위해 인간이나 동물의 형태를 취하는 것. 비슈누의 아바타는 10개로 전해진다.</span></span>. 태어나는 순간부터 신이었고, 어릴 때 입을 벌리니 입 안에 전 우주가 보였다.</p>
+
+  <h3>핵심 능력</h3>
+
+  <p><strong><span class="term" onclick="toggleTip(this)">비슈와루파<span class="tip">우주적 형상(विश्वरूप). 바가바드 기타 11장에서 크리슈나가 아르주나에게 보여준 진짜 모습. 무한한 팔, 무한한 얼굴, 무한한 태양의 광채. 몸 안에 모든 신, 모든 생명, 시간의 흐름 자체가 들어있다. 아르주나가 이를 보고 공포에 떨며 "원래대로 돌아가 달라"고 애원했다.</span></span></strong> — 몸을 열면 안에 전 우주가 있다. 이것을 직시하면 정신이 붕괴한다. 전투에서 이 형상을 유지하면 상대는 존재 자체를 감당할 수 없다.</p>
+
+  <p><strong><span class="term" onclick="toggleTip(this)">수다르샤나 차크라<span class="tip">비슈누의 상징 무기. 회전하는 원반으로, 한 번 던지면 대상이 소멸될 때까지 무한히 추적한다. "파괴"가 아니라 "소멸" — 존재론적 수준의 제거. 회피 불가, 방어 불가.</span></span></strong> — 추적형 원반. 던지면 대상이 소멸될 때까지 쫓아간다. 회피·방어 불가. 이 로스터에서 가장 확실한 킬 수단.</p>
+
+  <p><strong>분신술</strong> — 수천 명의 <span class="term" onclick="toggleTip(this)">고피<span class="tip">목동 소녀들. 크리슈나의 청년 시절 브린다반에서 함께한 존재들. 크리슈나가 수천 명의 고피와 동시에 춤을 추었다는 전승이 있다. 각각의 고피 옆에 진짜 크리슈나가 있었다.</span></span>와 동시에 춤을 춘 전적. 분신이 아니라 동시 존재.</p>
+
+  <p><strong>전략 지능</strong> — <span class="term" onclick="toggleTip(this)">마하바라타<span class="tip">인도의 양대 서사시 중 하나. 판다바 5형제와 카우라바 100형제의 왕위 계승 전쟁을 다룬다. 쿠루크셰트라 전장에서의 대전쟁이 클라이막스이며, 이때 크리슈나가 아르주나에게 전한 가르침이 바가바드 기타다.</span></span> 전쟁 전체를 설계한 전략가. 직접 무기를 들지 않겠다고 선언하고도 전쟁의 승패를 좌우했다.</p>
+
+  <h3>이 전쟁에서의 크리슈나</h3>
+  <p>12억의 신도가 걸려 있다. 크리슈나는 망설이지 않는다 — 이것이 바로 <span class="term" onclick="toggleTip(this)">다르마<span class="tip">의무, 정의, 우주적 질서. 힌두교의 핵심 개념. 각 존재에게는 자신의 다르마(역할과 의무)가 있으며, 이를 수행하는 것이 올바른 삶이다. 바가바드 기타에서 크리슈나는 아르주나에게 "전사의 다르마는 싸우는 것"이라고 가르친다.</span></span>이기 때문이다. <strong>유일하게 교리적 자기 파괴 없이 풀파워로 킬을 행할 수 있는 존재.</strong> 그리고 먼저 싸우지 않는다 — 먼저 설계한다. 누구와 누구를 부딪히고, 어느 시점에 개입할지. 쿠루크셰트라의 전략가가 돌아왔다.</p>
+
+  <div class="weak">약점: 인간 형태에서 사냥꾼 자라의 화살에 발꿈치를 맞고 죽는 전적. 아킬레스와 같은 구조적 약점. 비슈와루파에서도 적용되는지는 불명.</div>
+</div>
+
+<!-- 02 JESUS -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">02. 예수 그리스도 — 재림 폼</div><div class="char-rel">기독교</div></div>
+    <span class="tier t-sss">SSS</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 24억</span></div>
+    <div><span class="sl">본질</span><span class="sv">삼위일체 — 창조주 자체가 인간으로 온 존재</span></div>
+  </div>
+  <div class="fbar"><div class="ffill" style="width:100%; background:linear-gradient(90deg,var(--gold),var(--red));"></div></div>
+  <div class="ftxt">신도 24억 — 전체 1위. 가장 무거운 책임, 가장 큰 족쇄.</div>
+
+  <div class="char-quote">"아버지, 이 잔을 내게서 거두어 주십시오. 그러나 내 뜻대로 마시고 아버지 뜻대로 하십시오." — 겟세마네</div>
+
+  <p><span class="term" onclick="toggleTip(this)">삼위일체<span class="tip">기독교 핵심 교리. 성부(아버지 하나님), 성자(예수), 성령이 본질은 하나이면서 세 위격(인격)으로 존재한다는 것. 예수는 신의 "일부"가 아니라 신 자체이면서 동시에 인간이다.</span></span>에 따르면 예수 자체가 창조주다. 1차 강림에서는 힐러(물 위를 걸음, 맹인 치유, 나사로 부활)였으나, 재림 폼은 완전한 심판자.</p>
+
+  <h3>재림 폼 능력 (요한계시록 기준)</h3>
+  <p>눈 = 불꽃(직시 시 소각). 입 = 양날 검(원거리 참격). 음성 = 큰 물소리(광역 충격파). 얼굴 = 태양처럼 빛남(시각 무력화).</p>
+  <p><span class="term" onclick="toggleTip(this)">일곱 봉인<span class="tip">요한계시록에서 어린 양(예수)이 하나씩 여는 봉인. 열릴 때마다 세계에 재앙이 내린다: 1봉인=정복, 2=전쟁, 3=기근, 4=죽음, 5=순교자의 울부짖음, 6=지진+혈월+별 추락+하늘이 두루마리처럼 말림, 7=침묵 후 최종 심판. 세계를 "파괴"하는 것이 아니라 현실이라는 종이를 접어버리는 것.</span></span> — 하나씩 열 때마다 세계가 벗겨진다. 세계 리셋급.</p>
+  <p><span class="term" onclick="toggleTip(this)">불 호수<span class="tip">요한계시록에서 짐승(적그리스도)과 거짓 선지자가 던져지는 곳. 영원한 형벌의 장소. 예수가 말 한마디로 존재를 이곳에 던지는 것은 "전투"가 아니라 "선고"다. 존재 자체를 소거하는 즉사기.</span></span> — 존재를 소거하는 즉사기. 전투가 아니라 선고.</p>
+  <p><strong>천군 소환</strong> — 천사 군단. 개체 하나하나가 소돔을 멸한 존재들.</p>
+
+  <h3>불사 패시브의 함정</h3>
+  <p>십자가에서 죽고 3일 만에 부활한 검증된 능력. 그러나 제5규칙(누적 5일 이탈 시 영구 소멸)에 의해 한 번 죽으면 3일 소모, 남은 여유 단 2일. <strong>두 번 죽으면 끝.</strong> 불사가 아니라 1회 한정 부활로 격하. 24억이라는 역대 최대 신도 수가 최대의 화력 보너스이면서 동시에 최대의 족쇄 — 한 번의 실수가 24억의 영구 소멸을 의미한다.</p>
+
+  <div class="weak">약점: 판단 지연(0.1초의 망설임) + 불사 1회 한정 + "원수를 사랑하라"와 "죽여라"의 모순.</div>
+</div>
+
+<!-- 03 BUDDHA -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">03. 싯다르타 고타마 / 부처</div><div class="char-rel">불교</div></div>
+    <span class="tier t-ss">SS</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 5억</span></div>
+    <div><span class="sl">본질</span><span class="sv">인간이 도달할 수 있는 최정점에 도달한 존재</span></div>
+  </div>
+  <div class="fbar"><div class="ffill" style="width:21%; background:var(--gold);"></div></div>
+  <div class="ftxt">신도 5억 — SSS급 잠재력이지만 교리 디버프로 SS.</div>
+
+  <p>왕자로 태어나 고행을 거쳐 보리수 아래에서 깨달음을 얻은 인간. 신이 아니기 때문에 오히려 한계가 정의되지 않았다.</p>
+
+  <h3>6신통</h3>
+  <p><span class="term" onclick="toggleTip(this)">천안통<span class="tip">天眼通. 모든 세계, 모든 차원, 모든 존재를 본다. 물리적 시야가 아니라 존재 자체를 감지하는 능력.</span></span>(모든 것을 봄), <span class="term" onclick="toggleTip(this)">천이통<span class="tip">天耳通. 모든 소리를 듣는다. 속삭임도, 생각에 가까운 중얼거림도, 우주 끝의 진동도.</span></span>(모든 소리를 들음), <span class="term" onclick="toggleTip(this)">타심통<span class="tip">他心通. 상대의 마음을 실시간으로 읽는다. 다음 행동, 숨겨진 의도, 두려움, 약점이 전부 열린다. 이 배틀에서 가장 사기적인 단일 능력.</span></span>(상대 마음 실시간 판독 — 이 배틀 최고의 사기 능력), <span class="term" onclick="toggleTip(this)">숙명통<span class="tip">宿命通. 자신과 타인의 전생을 본다. 상대의 존재 역사 전체를 파악하여 근원적 약점을 찾을 수 있다.</span></span>(전생 열람), <span class="term" onclick="toggleTip(this)">신족통<span class="tip">神足通. 순간이동, 분신, 비행, 크기 자유 변환. 물리적으로 잡을 수 없다.</span></span>(순간이동·분신·비행·크기 변환), <span class="term" onclick="toggleTip(this)">누진통<span class="tip">漏盡通. 모든 번뇌의 소멸. 전투 중 공포, 분노, 초조, 집착 — 어떤 감정적 동요도 없다. 정신 공격 완전 면역.</span></span>(감정 동요 면역).</p>
+
+  <p><span class="term" onclick="toggleTip(this)">마라<span class="tip">불교의 악마왕. 부처가 깨달음을 얻기 직전 마라가 환상, 유혹, 공포, 물리적 공격(화살, 폭풍)을 총동원했으나, 부처는 손가락 하나 움직이지 않고 항마촉지인(땅을 가리키는 손짓) 하나로 전부 무효화했다.</span></span>의 전면 공격을 손가락 하나 움직이지 않고 무효화 — 무한 정신방어 패시브.</p>
+
+  <h3>부처의 비극</h3>
+  <p>어떤 선택을 해도 부처가 부처이기를 그만두는 구조다. <span class="term" onclick="toggleTip(this)">불살생<span class="tip">不殺生(아힘사). 불교의 오계(다섯 가지 기본 계율) 중 첫 번째이자 가장 무거운 것. 살아있는 존재를 죽이지 않는 것.</span></span>을 지키면 5억이 죽고, 깨면 부처이기를 멈춘다. 깨달음 위에 세워진 능력이 깨달음을 부정하는 행위로도 유지되는가? <strong>유지되면 SSS, 붕괴하면 S.</strong> 이 질문의 답이 전쟁의 향방을 바꾼다.</p>
+
+  <div class="weak">약점: 살생 경험 제로. 교리 자기 파괴 디버프. 능력 유지 여부가 이 전쟁 최대의 미지수.</div>
+</div>
+
+<!-- 04 MUHAMMAD -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">04. 무함마드</div><div class="char-rel">이슬람</div></div>
+    <span class="tier t-sp">S+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 20억</span></div>
+    <div><span class="sl">본질</span><span class="sv">철저하게 인간. 최후의 예언자</span></div>
+  </div>
+  <div class="fbar"><div class="ffill" style="width:83%; background:var(--green);"></div></div>
+  <div class="ftxt">신도 20억 — 기적 스케일은 S급이나 역대 2위 신도 수 보정으로 S+.</div>
+
+  <p>신성 없는 인간. 이 로스터에서 가장 "인간적인" 참전자. 이슬람 신학에서 무함마드는 "최후의 예언자"이지 신이 아니다. 그 인간이 20억의 무게를 등에 지고 있다.</p>
+
+  <h3>능력</h3>
+  <p><span class="term" onclick="toggleTip(this)">이스라<span class="tip">야간 여행(الإسراء). 무함마드가 천마 부라크를 타고 메카에서 예루살렘까지 한 밤에 이동한 사건. 순간이동에 가까운 초고속 이동.</span></span>(메카→예루살렘 순간이동), <span class="term" onclick="toggleTip(this)">미라즈<span class="tip">승천(المعراج). 예루살렘에서 7개 하늘을 관통하여 올라간 사건. 각 하늘에서 아담, 이사(예수), 무사(모세) 등을 만났으며, 최종적으로 알라 앞에 도달했다. 7개 하늘을 통과한 유일한 인간.</span></span>(7개 하늘 관통 승천), <span class="term" onclick="toggleTip(this)">샤끄 알 까마르<span class="tip">달 분리(شق القمر). 꾸란 54장 1절 "때가 가까워지고 달이 갈라졌다." 메카의 불신자들이 기적을 요구했을 때 달을 두 쪽으로 갈랐다. 천체를 조작한 것.</span></span>(달 분리).</p>
+
+  <p>그러나 진짜 무기는 <strong>실전 경험</strong>이다. <span class="term" onclick="toggleTip(this)">바드르 전투<span class="tip">624년, 이슬람 역사 최초의 주요 전투. 무함마드가 이끄는 313명의 무슬림이 약 1,000명의 메카 꾸라이쉬 군을 상대로 승리했다. 3배 열세에서의 승리.</span></span>(313 vs 1,000, 승리), <span class="term" onclick="toggleTip(this)">우후드 전투<span class="tip">625년. 무함마드가 얼굴에 투구 조각이 박히는 부상을 입었으나 물러서지 않았다. 이 전투에서 무함마드의 삼촌 함자가 전사.</span></span>(얼굴 부상 후 불퇴). 이 전장에서 <strong>가장 빠르게 결정하고 가장 먼저 움직이는 참전자.</strong></p>
+
+  <div class="weak">약점: 기적 스케일이 SSS급에 비해 현저히 작음. 인간 범주. 우후드에서 부상당한 전적이 물리적 한계를 증명.</div>
+</div>
+
+<!-- 05 GANG JEUNGSAN -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">05. 강증산</div><div class="char-rel">증산도</div></div>
+    <span class="tier t-ss">SS</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 수백만</span></div>
+    <div><span class="sl">본질</span><span class="sv">상제(上帝) — 우주를 주재하는 최고신이 인간으로 강세했다고 선언한 존재</span></div>
+  </div>
+  <div class="fbar"><div class="ffill" style="width:2%; background:var(--accent);"></div></div>
+  <div class="ftxt">신도 수백만 — 적은 편이지만 능력 스케일이 상쇄. 상제 증명이 곧 전투.</div>
+
+  <p>강일순(1871-1909). 전라북도 고부 출생. 스스로를 <span class="term" onclick="toggleTip(this)">상제<span class="tip">上帝. 동아시아 전통에서 우주를 주재하는 최고신. 유교 전통의 하늘(天)의 인격적 표현이기도 하다. 강증산은 이 상제가 직접 인간의 몸으로 내려온 것이라고 선언했다.</span></span>가 인간으로 내려온 존재라고 선언했다.</p>
+
+  <h3>핵심 능력 — 천지공사</h3>
+  <p><span class="term" onclick="toggleTip(this)">천지공사<span class="tip">天地公事. 문자 그대로 "하늘과 땅의 공적인 일." 강증산이 행한 우주 질서의 재편 작업. 선천(先天)의 상극(相克) 세계를 후천(後天)의 상생(相生) 세계로 전환하기 위해, 세계의 운행 원리(도수, 度數)를 근본적으로 다시 설계하는 것. 전경(典經)에 따르면 강증산은 종이에 글을 쓰거나 말로 선언하는 것으로 과거·현재·미래의 사건 흐름을 재배열했다.</span></span> — 하늘과 땅의 질서를 근본적으로 다시 설계하는 작업. 세계에 운행 원리(<span class="term" onclick="toggleTip(this)">도수<span class="tip">度數. 우주가 운행되는 프로그램 또는 설계도. 강증산의 천지공사는 이 도수를 다시 짜는 것으로, "미래에 이런 일이 일어난다"를 종이에 쓰면 그것이 도수가 되어 현실에서 실현된다고 전해진다.</span></span>)가 있다면, 천지공사는 그 도수를 다시 짜는 것이다. 종이에 쓰면 현실에서 실현되고, 말로 선언하면 과거와 미래의 사건 흐름이 재배열된다.</p>
+
+  <p>이것은 "현실을 조작한다"는 말로는 부족하다. 도수란 우주가 스스로를 운행하는 설계도이고, 천지공사는 그 <strong>설계도 자체를 다시 그리는 것</strong>이다. 전투에 적용되면 — "이 전쟁에서 크리슈나가 오른쪽으로 이동한다"를 도수로 짜면 크리슈나가 그렇게 움직인다. <em>운명을 직접 재편하는 권능.</em></p>
+
+  <p><strong>신명 조종</strong> — 신과 영혼을 직접 부리고 배치한다. <span class="term" onclick="toggleTip(this)">신명계<span class="tip">신과 영혼이 존재하는 차원. 강증산은 이 신명계 전체를 "개편"했다고 전해진다 — 기존의 신들의 배치와 역할을 재설정한 것. 다른 참전자의 "신 백업"을 방해하거나 재배치할 수 있는 가능성을 시사한다.</span></span> 전체를 개편했다는 교리. 다른 참전자의 신적 지원을 방해할 수 있는 가능성.</p>
+
+  <p>이 능력이 신급 존재의 운명까지 재편 가능하면 <strong>SSS</strong>, 인간 범주만 가능하면 <strong>S</strong>. 이 전쟁 자체가 상제라는 주장의 시험대다. 신도 수가 적어 신앙 총량 보정은 약하지만, 상제의 권능이 실재한다면 신도 수와 무관하게 최상위.</p>
+
+  <div class="weak">약점: 신도 수 적음(신앙 보정 약함). 38세에 사망한 전적(인간 형태의 한계 시사). 천지공사의 범위가 이 전쟁의 핵심 변수.</div>
+</div>
+
+<!-- 06 ADI SHANKARA -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">06. 아디 샹카라</div><div class="char-rel">힌두교 — 아드바이타 베단타</div></div>
+    <span class="tier t-s">S</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">수억 (힌두교 내)</span></div>
+    <div><span class="sl">본질</span><span class="sv">인간이 위로 올라가 절대자의 경지에 도달한 존재</span></div>
+  </div>
+
+  <div class="char-quote">"브라흐만만이 유일한 실재이고, 세계는 마야(환상)이며, 자아는 브라흐만과 동일하다."</div>
+
+  <p>크리슈나의 거울. 크리슈나는 <em>위에서 아래로</em>(신→인간), 아디 샹카라는 <em>아래에서 위로</em>(인간→절대자). 크리슈나: "세계는 실재다, 의무를 행하라." 아디 샹카라: "세계는 <span class="term" onclick="toggleTip(this)">마야<span class="tip">幻(māyā). 아드바이타 베단타 철학의 핵심 개념. 세계는 궁극적으로 환상(마야)이며, 유일한 실재는 브라흐만(절대자)뿐이라는 것. 마야는 "존재하지 않는 것"이 아니라 "궁극적 실재가 아닌 것"이다.</span></span>다, 유일한 실재는 <span class="term" onclick="toggleTip(this)">브라흐만<span class="tip">절대자(ब्रह्मन्). 힌두 철학의 궁극적 실재. 형태가 없고, 속성이 없고, 시작도 끝도 없는 순수한 존재·의식·지복. 아드바이타 베단타에서는 개인의 자아(아트만)가 브라흐만과 본질적으로 동일하다고 가르친다.</span></span>뿐이다." 결론은 같다 — 싸운다. 이유가 다르다.</p>
+
+  <h3>핵심 능력</h3>
+  <p><strong>마야 인식</strong> — 상대의 공격이 환상이므로 데미지를 받지 않는다. 방어가 아니라 전투의 전제 자체를 무효화하는 것. 32년간 인도 전역의 모든 학파와 논쟁해서 단 한 번도 지지 않은 논리적 압도력이 이 인식을 뒷받침한다.</p>
+  <p><strong><span class="term" onclick="toggleTip(this)">파라카야 프라베샤<span class="tip">他身入(parakāya praveśa). 자신의 의식을 타인의 몸에 이전하는 능력. 전승에 따르면 아디 샹카라는 죽은 왕의 몸에 의식을 옮겨 살았다. 이 로스터에서 유일한 빙의 스킬.</span></span></strong> — 타인의 몸에 의식을 이전. 이 로스터 유일의 빙의 스킬. 가장 강력한 몸(예수 재림 폼)에 성공하면 판이 뒤집어진다.</p>
+
+  <div class="weak">약점: 물리적 공격 수단 거의 없음. 빙의 실패 시 무력한 철학자. 올인 캐릭.</div>
+</div>
+
+<!-- 07 AL-HALLAJ -->
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">07. 알 할라지</div><div class="char-rel">수피즘(이슬람 신비주의)</div></div>
+    <span class="tier t-s">S</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">수천만</span></div>
+    <div><span class="sl">본질</span><span class="sv">파나(자아 소멸) — 자아가 사라지고 신만 남은 존재</span></div>
+  </div>
+
+  <div class="char-quote">"아나 알 하끄 — 나는 진리다."</div>
+
+  <p><span class="term" onclick="toggleTip(this)">파나<span class="tip">自我消滅(فناء). 수피즘의 최종 단계. 자아가 완전히 소멸하고 신(알라)만 남는 상태. 알 할라지는 이 상태에 도달하여 "나"라는 주어가 사라지고 신만 남았기 때문에 "나는 진리다"가 된 것이다. "알 하끄(진리)"는 알라의 99개 이름 중 하나.</span></span>에 도달한 후 "나는 진리다"라고 선언. 정통 이슬람에 의해 사지 절단, 교수, 참수, 시체 소각.</p>
+
+  <h3>무함마드와의 대립</h3>
+  <p>알 할라지를 죽인 것은 무함마드 자신이 아니다. 사후 수백 년 뒤, 무함마드가 세운 종교의 체제가 죽였다. 알 할라지에게 무함마드는 "신과 인간 사이에 벽을 세운 존재"이고, 무함마드에게 알 할라지는 "신성 모독자"다. 같은 알라를 부르면서.</p>
+
+  <h3>핵심 능력</h3>
+  <p><strong>고통 완전 무효화</strong> — 처형 장면이 증거. 팔다리가 잘릴 때 웃었다. 피가 바닥에 "알라"라고 쓰여졌다.</p>
+  <p><strong>데미지 역전</strong> — 파괴될수록 신성이 드러난다. 때릴수록 상대가 "이건 신을 때리는 것이 아닌가"라는 의심에 빠진다. <em>맞으면서 이기는 전투.</em></p>
+  <p>알라의 <span class="term" onclick="toggleTip(this)">99가지 속성<span class="tip">알라의 99개 아름다운 이름(الأسماء الحسنى). 이슬람에서 알라의 속성을 나타내는 99개의 명칭. 전투 관련: 알 무미트(죽음을 주는 자), 알 카흐하르(압도하는 자), 알 자바르(강제하는 자). 파나 상태의 알 할라지가 이 속성들을 발현할 수 있다는 논리.</span></span> 발현 가능 — 알 무미트(죽음을 주는 자), 알 카흐하르(압도하는 자).</p>
+
+  <div class="weak">약점: 순수 공격력 미검증. 방어·지속력은 최상위이나 "죽이는" 수단이 불명확.</div>
+</div>
+
+<!-- 08-20: REMAINING CHARACTERS (expanded) -->
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">08. 파드마삼바바</div><div class="char-rel">티베트 불교(밀교)</div></div>
+    <span class="tier t-s">S</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 2천만</span></div>
+    <div><span class="sl">본질</span><span class="sv">제2의 부처 — 부처가 못 쓰는 이론을 실전에서 쓸 수 있는 존재</span></div>
+  </div>
+
+  <p>"제2의 부처." 연꽃에서 태어났다고 전해지는 존재. 8세기에 티베트 전역의 악마와 토착신을 직접 전투로 항복시키고 불교의 수호자로 전향시켰다.</p>
+  <p>부처와의 결정적 차이: 부처는 보리수 아래에서 마라를 <em>수동적으로</em> 무효화했고, 파드마삼바바는 티베트의 악마들을 <em>능동적으로</em> 찾아가서 때렸다.</p>
+  <p><span class="term" onclick="toggleTip(this)">분노존<span class="tip">忿怒尊. 밀교(密敎)에서 무섭고 분노한 형상의 부처/보살. "자비를 위한 분노"를 상징한다. 중생을 해치는 악을 파괴하는 것이 자비의 실현이라는 교리. 이 개념 때문에 파드마삼바바는 킬 강제 룰에서 부처보다 교리 디버프가 현저히 적다.</span></span>(자비를 위한 분노) 교리로 킬 강제 룰에서 디버프 최소화. <span class="term" onclick="toggleTip(this)">바즈라<span class="tip">金剛杵(vajra). 번개의 본질을 담은 파괴 불가의 무기. 밀교의 상징. 악마를 격퇴하고 결계를 부수는 데 사용된다.</span></span>(금강저) 전투. <span class="term" onclick="toggleTip(this)">무지개 몸<span class="tip">虹身(jalü). 높은 수행자가 죽을 때 육체가 빛(무지개)으로 변환되는 현상. 물질적 존재를 초월한 상태. 물리 공격에 면역일 가능성.</span></span>(물리 면역 가능성).</p>
+
+  <div class="weak">약점: 능력 스케일이 부처보다 작음(지역적 전투가 vs 우주적 전지).</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">09. 모세</div><div class="char-rel">유대교</div></div>
+    <span class="tier t-a">A+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 1,500만</span></div>
+    <div><span class="sl">본질</span><span class="sv">창조주를 무기로 사용하는 인간 — 야훼의 도관</span></div>
+  </div>
+
+  <p>히브리 노예 출신, 이집트 왕자로 자람, 도망자가 되었다가 신의 부름을 받은 존재. 능력은 100% <span class="term" onclick="toggleTip(this)">야훼<span class="tip">YHWH(יהוה). 유대교의 유일신. "나는 스스로 있는 자"라는 뜻. 무에서 우주를 창조하고, 대홍수로 세계를 리셋하고, 소돔과 고모라를 불로 소각한 존재. 기독교의 "하나님(아버지)"과 이슬람의 "알라"와 동일한 신으로 간주된다.</span></span> 채널링이지만, 채널링 자체가 능력으로 인정된다.</p>
+  <p><span class="term" onclick="toggleTip(this)">10재앙<span class="tip">출애굽기 7-12장. 모세가 야훼의 채널링으로 이집트에 내린 재앙. 1.물→피, 2.개구리, 3.이, 4.파리, 5.가축역병, 6.종기, 7.우박+불, 8.메뚜기, 9.3일 어둠("만질 수 있는 어둠"), 10.장자 즉사(처음 난 자만 선별적으로 죽임). 단계적으로 에스컬레이션되는 구조.</span></span> 연사(광역 딜러로 독보적). <span class="term" onclick="toggleTip(this)">홍해 분리<span class="tip">출애굽기 14장. 모세가 지팡이를 들자 홍해가 양쪽으로 갈라져 이스라엘 민족이 건넜고, 뒤쫓던 이집트 군대가 들어왔을 때 바다가 닫혀 수몰. 지형을 무기로 사용한 전술.</span></span>(지형을 무기로 사용). 시나이산에서 야훼와 "친구처럼" 대면한 유일한 인간.</p>
+  <p>신도 1,500만으로 이 로스터에서 적은 편이지만, 야훼와의 채널링 품질이 최상급. 다 잃을 수 있다는 공포가 전투 의지를 극대화.</p>
+
+  <div class="weak">약점: 야훼 3종교 공평 지원으로 채널링 대역폭 분산. 채널링 끊기면 지팡이 든 노인.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">10. 마니</div><div class="char-rel">마니교</div></div>
+    <span class="tier t-s">S</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">현존 거의 없음 (전성기에는 로마에서 중국까지)</span></div>
+    <div><span class="sl">본질</span><span class="sv">빛의 사도 — 빛의 입자를 조종하는 자</span></div>
+  </div>
+
+  <p>3세기 메소포타미아의 예언자. 마니교 세계관: 태초에 <span class="term" onclick="toggleTip(this)">빛의 왕국<span class="tip">마니교의 이원론적 우주관에서 선(善)의 영역. 태초에 빛의 왕국과 어둠의 왕국이 분리되어 있었으나, 어둠이 빛을 침략하여 빛의 입자가 물질 세계에 갇혔다. 구원이란 이 갇힌 빛을 해방하여 빛의 왕국으로 돌려보내는 것.</span></span>과 어둠의 왕국이 있었고, 어둠이 빛을 침략하여 빛의 입자가 물질에 갇혔다.</p>
+  <p><strong>빛 추출</strong> — 상대의 몸에서 빛의 입자를 뽑아낸다. 빛이 빠지면 남는 것은 어둠의 껍데기 — 존재 해체. <strong>빛 집속</strong> — 빛의 입자를 모아 에너지로 방출. <strong>어둠 조작</strong> — 물질 세계를 변형하거나 상대를 구속. <em>이 로스터에서 가장 우아한 킬 수단.</em> 고통 없이, 피 없이, 존재를 해체한다.</p>
+  <p>신도 수가 사실상 0에 가까운데 S인 이유: 능력 자체의 스케일이 이를 상쇄. 역사적으로 사산 왕조에 의해 처형(피부가 벗겨짐).</p>
+
+  <div class="weak">약점: 실전 경험 제로. 신도 0으로 신앙 보정 없음. 지속전에서 불리.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">11. 셰이크 아디 / 멜렉 타우스</div><div class="char-rel">야지디교</div></div>
+    <span class="tier t-s">S</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 50–100만</span></div>
+    <div><span class="sl">본질</span><span class="sv">7대천사 수장 — 불의 지배자. 신의 명령도 거부한 존재</span></div>
+  </div>
+
+  <p><span class="term" onclick="toggleTip(this)">멜렉 타우스<span class="tip">공작천사(ملك طاووس). 야지디교에서 신이 만든 7대천사 중 수장. 신이 "아담에게 절하라"고 명령했을 때 유일하게 거부했다 — "신 외에 누구에게도 절하지 않겠습니다." 이슬람에서는 이것이 이블리스(사탄)의 타락이지만, 야지디교에서는 최고의 충성으로 본다. 신은 이를 시험으로 내렸고 멜렉 타우스는 통과한 것.</span></span>의 화신. 신이 "아담에게 절하라" 했을 때 유일하게 거부한 존재. 이슬람에서는 사탄의 타락이지만, 야지디교에서는 최고의 충성.</p>
+  <p>7,000년의 눈물로 지옥의 불을 껐다 — <strong>불 소거</strong>. 불을 만드는 것보다 끄는 것이 더 어렵다. 신이 만든 영원한 불을 끈 존재는 예수의 불 호수도 끌 수 있는가? 공작의 천 개의 눈(전시). 야지디인들은 역사상 <span class="term" onclick="toggleTip(this)">74차례의 페르만<span class="tip">야지디인들에 대한 대규모 학살. "페르만(firman)"은 칙령이라는 뜻이지만, 야지디 역사에서는 학살·박해를 가리키는 용어가 되었다. 가장 최근은 2014년 ISIS에 의한 신자르 학살. 74라는 숫자는 야지디 전통에서 전해지는 것.</span></span>을 겪었다. 더 이상 죽게 두지 않는다.</p>
+
+  <div class="weak">약점: 불 의존. 불을 초월하는 공격(존재론적 소거 등)에 대한 방어 불명확.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">12. 장도릉</div><div class="char-rel">도교(천사도)</div></div>
+    <span class="tier t-s">S</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">수억 (도교 전체)</span></div>
+    <div><span class="sl">본질</span><span class="sv">부적 시스템의 원조 — 체계적 관리자. 도교를 종교로 만든 인물</span></div>
+  </div>
+
+  <p>후한 말(2세기). 촉 학명산에서 <span class="term" onclick="toggleTip(this)">태상노군<span class="tip">신격화된 노자. 도교에서 노자(도덕경의 저자)는 단순한 철학자가 아니라 영원불멸의 신적 존재로 숭앙된다. 태상노군은 그 최고 신격. 장도릉에게 "정일맹위의 도"를 전수했다.</span></span>에게 계시를 받아 초대 <span class="term" onclick="toggleTip(this)">천사<span class="tip">天師. "하늘의 스승"이라는 뜻. 도교 정일파(천사도)의 최고 지도자 칭호. 장도릉이 초대이며, 이후 자손이 계승하여 현재까지 약 1,900년간 이어지고 있다.</span></span>가 됨.</p>
+  <p><span class="term" onclick="toggleTip(this)">부적(符籙)<span class="tip">종이에 특정 문양과 문자를 특수한 방식으로 조합하여 작성하는 매체 기반 술법. 진압부(악귀 봉인), 벽사부(결계), 뇌화부(번개+불 공격), 소환부(신장 소환). 태우면 즉발, 물에 녹이면 내복형 강화, 벽에 붙이면 지속형 결계.</span></span> 체계 — 이 로스터 유일의 <strong>시스템형 전투</strong>. 다른 존재들이 "하나의 거대한 능력"으로 싸운다면, 장도릉은 "수백 개의 작은 능력의 조합"으로 싸운다. <span class="term" onclick="toggleTip(this)">뇌법<span class="tip">雷法. 번개를 다루는 술법. 도교의 뇌신 계통 신장의 힘을 빌려 벽력을 내리는 공격. 부적·주문 체계를 통해 발동하므로 정밀한 제어가 가능하다.</span></span>(번개), 12신장·28수·오방신장 소환. 감정 없이, 체계적으로. 학명산에서 마귀를 "행정적으로 처리"한 존재. 123세에 육체째 하늘로 올라감(<span class="term" onclick="toggleTip(this)">비승<span class="tip">飛昇. 죽지 않고 육체째 하늘로 올라가 신선이 되는 것. 도교의 궁극적 수행 목표 중 하나.</span></span>). 수억 도교도의 신앙 보정.</p>
+
+  <div class="weak">약점: 매체(부적) 의존. 우주급 공격에 부적 시스템으로 대응 가능한가?</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">13. 세례 요한 / 야흐야</div><div class="char-rel">만다이교</div></div>
+    <span class="tier t-a">A+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 10만</span></div>
+    <div><span class="sl">본질</span><span class="sv">물의 절대 지배자 — 천상수의 매개자</span></div>
+  </div>
+
+  <p>기독교에서는 "예수에게 세례를 준 선구자"이지만, <span class="term" onclick="toggleTip(this)">만다이교<span class="tip">이라크·이란에 현존하는 고대 종교. 세례 요한을 최고이자 최후의 예언자로 모신다. 예수를 거짓 예언자(므쉬하 크다바)로 본다. 물(흐르는 물)을 신성 그 자체로 여기며, 세례(마스부타)가 최고 의식.</span></span>에서는 정반대. 예수는 <span class="term" onclick="toggleTip(this)">므쉬하 크다바<span class="tip">거짓 메시아. 만다이교 경전 긴자 라바에서 예수를 가리키는 표현. 세례 요한의 가르침을 왜곡한 거짓 메시아로 묘사된다.</span></span>(거짓 메시아).</p>
+  <p><span class="term" onclick="toggleTip(this)">마야 하이야<span class="tip">"살아있는 물(ماء حيا)." 만다이교에서 흐르는 물은 빛의 세계(알마 드 느후라)에서 흘러내리는 천상의 생명수 그 자체다. 단순한 물이 아니라 신성의 물리적 발현.</span></span>(살아있는 물) 소환·조종·정화. 정화 = 상대의 물질성(어둠)을 씻어내어 존재 해체. 물의 방벽(천상수로 자신을 감싸 물질적 공격 무효화). 10만이라는 마지막 신도를 지키기 위한 절박함.</p>
+  <p><strong>대립:</strong> 예수(거짓 예언자로 적대), 셰이크 아디(물 vs 불 원소 상극).</p>
+
+  <div class="weak">약점: 물 원소 의존. 신도 10만(신앙 보정 극히 약함).</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">14. 최제우</div><div class="char-rel">천도교(동학)</div></div>
+    <span class="tier t-a">A+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 100만–300만</span></div>
+    <div><span class="sl">본질</span><span class="sv">인내천(人乃天) — 사람이 곧 하늘</span></div>
+  </div>
+
+  <p>1824년 경주 출생. 양반이지만 서자로 차별받으며 자란 인물. 1860년, 하늘의 음성을 듣는다.</p>
+  <p><span class="term" onclick="toggleTip(this)">시천주 주문<span class="tip">21자 주문: "至氣今至願爲大降 侍天主造化定 永世不忘萬事知." 뜻: "지극한 기운이 지금 내려오기를 원하오니, 하늘님을 모시어 조화가 정해지고, 영원히 잊지 않아 만사를 안다." 우주의 근본 에너지(지기)를 강림시키고 전지 상태에 진입하는 주문.</span></span>으로 <span class="term" onclick="toggleTip(this)">지기<span class="tip">至氣. "지극한 기운." 천도교에서 우주의 근본 에너지. 이 기운이 강림하면 인간 안의 신성이 각성된다. 외부에서 오는 것이 아니라 자기 안의 신성을 깨우는 방식.</span></span>(우주 근본 에너지) 강림 + 만사지(전지).</p>
+  <p><span class="term" onclick="toggleTip(this)">인내천<span class="tip">人乃天. "사람이 곧 하늘." 천도교의 핵심 교리. 모든 인간 안에 이미 천주(하늘님)가 내재되어 있다는 것. 신은 외부에서 오는 것이 아니라 인간 안에서 깨어나는 것.</span></span> — 모든 참전자 안에도 천주가 있다는 세계관. 상대 내면의 신성에 간섭 가능한 메타적 능력. 1864년 "혹세무민"의 죄로 참수. 30년 후 <span class="term" onclick="toggleTip(this)">동학농민운동<span class="tip">1894년. 최제우의 가르침에 영향받은 수만 명의 농민이 죽창을 들고 일어난 전쟁. 반봉건·반외세 혁명. 일본군에 의해 진압되어 수만 명이 사망. 최제우의 가르침 자체에 "전투적 에너지"가 내재되어 있다는 증거.</span></span>(수만 명이 죽창을 든 전쟁). 다시는 반복되지 않을 것이다.</p>
+
+  <div class="weak">약점: 기적 묘사 비구체적. 21자 주문의 실전 출력 미검증.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">15. 구루 나낙</div><div class="char-rel">시크교</div></div>
+    <span class="tier t-a">A+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 3천만</span></div>
+    <div><span class="sl">본질</span><span class="sv">전사-성자(Sant-Sipahi)</span></div>
+  </div>
+
+  <p>1469년 펀자브 출생. 3일간 강에 빠져 사라졌다가 깨달음을 얻고 돌아와 "힌두도 없고 무슬림도 없다"라고 첫 마디를 했다. 기적보다 실천을 강조하는 종교의 창시자.</p>
+  <p><span class="term" onclick="toggleTip(this)">칼사<span class="tip">純潔者(ਖ਼ਾਲਸਾ). 10번째 구루 고빈드 싱이 1699년 창설한 시크교 전사 형제단. "성자-전사(Sant-Sipahi)"의 이상을 추구한다. 키르판(단검) 항시 휴대, 무고한 자를 지키기 위한 전투는 의무.</span></span>의 정신적 원천. <span class="term" onclick="toggleTip(this)">키르판<span class="tip">시크교도가 항시 휴대하는 단검(ਕਿਰਪਾਨ). 시크교의 5가지 상징(5K) 중 하나. 무고한 자를 지키기 위한 최후의 수단.</span></span> 항시 휴대. 초자연 화력은 이 로스터 최하위이지만 3천만 시크교도의 순교 역사(구루 아르잔의 고문, 구루 테그 바하두르의 참수)가 전투 의지를 극대화한다. <strong>가장 먼저 칼을 드는 존재 중 하나.</strong></p>
+
+  <div class="weak">약점: 초자연 화력 최하위. 의지만으로 우주급을 상대할 수 없다.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">16. 나카야마 미키</div><div class="char-rel">천리교</div></div>
+    <span class="tier t-a">A+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 200만</span></div>
+    <div><span class="sl">본질</span><span class="sv">신이 선택하여 거주하는 사당 — 이 로스터 유일의 여성</span></div>
+  </div>
+
+  <div class="char-quote">"나는 원래의 신, 진정한 신이다. 이 저택에 인연이 있어 내려왔다. 미키를 신의 사당으로 받겠다."</div>
+
+  <p>1798년 야마토국(현 나라현) 출생. 40세까지 평범한 농가의 아내. 1838년, <span class="term" onclick="toggleTip(this)">천리왕명<span class="tip">天理王命(テンリオウノミコト). 천리교에서 "원래의 신, 진정한 신." 인간을 창조한 원래의 신이 나카야마 미키의 몸에 직접 들어와 거주하게 된 것. 빙의도 채널링도 아닌 "신의 상주" 상태.</span></span>이 미키의 몸에 들어왔다.</p>
+  <p>크리슈나(신이 인간 형태를 취함), 알 할라지(인간이 신에 도달), 강증산(스스로 상제 선언) — 모두 "신=인간"의 변주이지만, 미키는 <em>신이 평범한 여성을 선택해서 들어온 것</em>이다. 그녀는 자신을 신이라 주장하지 않았다.</p>
+  <p><strong>10가지 창조 도구의 섭리</strong> — 절단, 연결, 호흡, 피부 등 각각이 세계의 특정 기능을 담당. 순산 기적의 역전(생명을 관장 = 죽음도 관장). 메이지 정부에 18번 체포·투옥, 90세까지 불굴. <strong>20명 중 유일한 여성 참전자.</strong></p>
+
+  <div class="weak">약점: 직접 전투 묘사가 경전에 거의 없음. "평범한 여성의 몸"이라는 물리적 한계.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">17. 톤파 쉔랍</div><div class="char-rel">본교(Bön)</div></div>
+    <span class="tier t-a">A+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 10만</span></div>
+    <div><span class="sl">본질</span><span class="sv">부처보다 먼저 깨달은 존재 (본교 주장)</span></div>
+  </div>
+
+  <p><span class="term" onclick="toggleTip(this)">본교<span class="tip">Bön(བོན). 불교가 티베트에 들어오기 전부터 존재한 티베트 토착 종교. 샤머니즘적 요소가 강하며, 자연 영혼 조종, 기상 조작, 영혼 소환/추방 등이 교리에 포함. 톤파 쉔랍을 부처보다 먼저 깨달음을 얻은 존재로 주장한다.</span></span>의 창시자. 부처 계열 능력(깨달음, 해탈) + 샤머니즘(자연 영혼 조종, 기상 조작, 영혼 추방). 악마왕 <span class="term" onclick="toggleTip(this)">캬파 랑링<span class="tip">본교 경전에 등장하는 악마왕. 톤파 쉔랍의 경전과 말을 훔쳐갔고, 쉔랍이 이를 되찾기 위해 추격하고 전투하는 서사. 부처의 마라 대결이 일회성 수동 방어였다면, 톤파 쉔랍의 악마 전투는 여러 번에 걸친 능동적 전투.</span></span>과 반복 전투 전적 — 부처와 달리 직접 전투 경험 보유.</p>
+  <p>같은 전장에 부처와 파드마삼바바가 있다 — "내가 먼저"의 증명이자, 역사적으로 불교에 밀려난 것에 대한 복합적 감정.</p>
+
+  <div class="weak">약점: 능력 묘사의 구체성이 부처보다 떨어짐. 신도 10만(보정 극히 약함).</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">18. 조로아스터</div><div class="char-rel">조로아스터교</div></div>
+    <span class="tier t-a">A</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 10–20만</span></div>
+    <div><span class="sl">본질</span><span class="sv">선악 이원론의 예언자</span></div>
+  </div>
+
+  <p><span class="term" onclick="toggleTip(this)">아후라 마즈다<span class="tip">선의 절대신. 조로아스터교의 최고신. "지혜로운 주(主)"라는 뜻. 악의 신 앙그라 마이뉴와 우주적 규모의 선악 대결을 영겁에 걸쳐 진행 중이며, 최종적으로 선이 승리한다는 것이 교리.</span></span>(선의 절대신)의 직접 계시. 선악 이원론의 창시. 악마 <span class="term" onclick="toggleTip(this)">다에바<span class="tip">조로아스터교에서 악의 세력에 속하는 존재들. 원래 인도-이란 전통에서 "신"을 뜻하는 단어였으나, 조로아스터교에서 악마로 재정의되었다.</span></span>의 유혹과 공격을 격퇴. 태어나면서 웃었고, 악마들이 공포에 떨었다. 교리상 최종 승리 확정이지만 이 단판에서는 적용 안 됨. 소수 신도의 절박함.</p>
+
+  <div class="weak">약점: 개인 전투 능력 묘사 극히 적음. 설정상 최종 승리는 본인 실력이 아닌 시나리오 보정.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">19. 바하울라</div><div class="char-rel">바하이교</div></div>
+    <span class="tier t-b">B+</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 500–800만</span></div>
+    <div><span class="sl">본질</span><span class="sv">신의 최신 현현(마즈하르)</span></div>
+  </div>
+
+  <p><span class="term" onclick="toggleTip(this)">바하이교<span class="tip">19세기 페르시아에서 시작된 종교. 모세, 예수, 무함마드, 부처, 크리슈나 등을 모두 같은 신의 "현현자(마즈하르)"로 보며, 바하울라를 이 계보의 최신 버전으로 믿는다. 세계 평화, 인류 통합, 남녀 평등을 강조.</span></span>의 창시자. 역대 현현자(모세·예수·무함마드·부처·크리슈나) 동급이라는 교리적 주장. 테헤란의 지하 감옥에서 쇠사슬에 묶여 수개월, 이후 40년간 투옥과 유배. 극한 인내.</p>
+  <p>비폭력과 세계 평화를 극도로 강조. 다른 현현자를 죽여야 하는 상황은 교리의 근본 파괴. 전투 거부 가능성 높음 — 그러나 마하비라의 절대 비폭력과 달리 바하울라는 "정당방위"를 완전히 부정하지는 않는다. 500-800만 신도의 무게가 결단을 촉구한다.</p>
+
+  <div class="weak">약점: 실전 능력 미검증. 비폭력 강조.</div>
+</div>
+
+<div class="char">
+  <div class="char-top">
+    <div><div class="char-name">20. 마하비라</div><div class="char-rel">자이나교</div></div>
+    <span class="tier t-x">탈락</span>
+  </div>
+  <div class="char-stats">
+    <div><span class="sl">신도</span><span class="sv">약 500만</span></div>
+    <div><span class="sl">본질</span><span class="sv">완전한 전지(케발라 갸나). 절대 비폭력(아힘사)</span></div>
+  </div>
+
+  <p>24번째 <span class="term" onclick="toggleTip(this)">티르탕카라<span class="tip">"도를 건너는 자." 자이나교에서 깨달음을 얻고 해탈에 이른 존재. 총 24명이 있으며 마하비라가 마지막. 각 티르탕카라는 한 시대의 영적 스승.</span></span>. 12년간 극한 고행 끝에 <span class="term" onclick="toggleTip(this)">케발라 갸나<span class="tip">完全智(केवल ज्ञान). 과거·현재·미래, 모든 우주, 모든 차원의 모든 정보를 동시에 아는 상태. 자이나교 교리에서 이 능력에 예외는 없다. 부처의 전지가 "거의 전지"라면, 마하비라의 전지는 정의상 완전한 전지.</span></span>(완전한 전지)를 얻었다. 모든 우주의 과거·현재·미래를 동시에 안다. 정보 능력 전 로스터 1위.</p>
+  <p><strong>그리고 안 싸운다.</strong></p>
+  <p><span class="term" onclick="toggleTip(this)">아힘사<span class="tip">非暴力(अहिंसा). 자이나교의 최고 덕목. 불교의 불살생보다 극단적이다. 걸을 때 벌레를 밟지 않으려고 바닥을 쓸며 걷고, 공기 중 미생물을 들이마시지 않으려고 입에 천을 쓰고, 물도 걸러 마신다. "규칙"이 아니라 "존재 방식"이다. 부처에게는 방편(수단의 유연성)이라는 개념이 있지만 자이나교에는 그것이 없다.</span></span>(비폭력)가 불교보다 극단적이다. 500만 신도가 죽는 것을 한 명 한 명 전부 동시에 인지하면서, 그래도 안 싸운다. 무지해서가 아니라 <em>모든 것을 알기 때문에</em> 안 하는 것이다. 한 명을 죽이면 그 <span class="term" onclick="toggleTip(this)">카르마<span class="tip">業(karma). 행위와 그 결과의 인과관계. 자이나교에서 카르마는 물질적 입자로, 영혼에 달라붙어 윤회를 지속시킨다. 살생의 카르마는 가장 무거우며, 그 결과는 영겁에 걸쳐 고통을 만든다.</span></span>가 영겁에 걸쳐 어떤 파도를 일으키는지를 정확히 아니까.</p>
+  <p><strong>이 전쟁에서 가장 강한 정보를 가진 존재가 가장 먼저 탈락하고, 가장 많이 고통받는다.</strong> 그리고 다른 존재들이 모르는 것이 하나 있다 — 마하비라는 이 전쟁의 결말을 이미 알고 있다. 처음부터. 전부. 아무에게도 말하지 않는다.</p>
+</div>
+
+<div class="sep">· · ·</div>
+
+<!-- ═══ PART 2: TIER TABLE ═══ -->
+<div class="part"><h2>PART 2 — 티어표</h2><div class="desc">신도 수 보정 포함. 외부 변수에 의해 변동 가능. 전쟁은 티어표대로 흐르지 않는다.</div></div>
+
+<table class="ttbl">
+<tr><th>티어</th><th>이름</th><th>종교</th><th>신도</th><th>핵심</th></tr>
+<tr><td><span class="tier t-sss" style="font-size:0.72em;padding:3px 8px;">SSS</span></td><td>크리슈나</td><td>힌두교</td><td>12억</td><td>우주 내장 + 추적 소멸기 + 전투 교리 내장 + 대규모 신앙 보정</td></tr>
+<tr><td><span class="tier t-sss" style="font-size:0.72em;padding:3px 8px;">SSS</span></td><td>예수(재림)</td><td>기독교</td><td>24억</td><td>세계 리셋 + 존재 소거. 최대 신앙 보정이자 최대 족쇄. 불사 1회 한정</td></tr>
+<tr><td><span class="tier t-ss" style="font-size:0.72em;padding:3px 8px;">SS</span></td><td>부처</td><td>불교</td><td>5억</td><td>전지 + 무한 방어. 교리 디버프로 SSS↔S 변동</td></tr>
+<tr><td><span class="tier t-ss" style="font-size:0.72em;padding:3px 8px;">SS</span></td><td>강증산</td><td>증산도</td><td>수백만</td><td>도수 재편(우주 질서 재설계). 신급 적용 시 SSS</td></tr>
+<tr><td><span class="tier t-sp" style="font-size:0.72em;padding:3px 8px;">S+</span></td><td>무함마드</td><td>이슬람</td><td>20억</td><td>실전 최강 + 20억 신앙 보정. 인간 범주이나 신도 수가 상쇄</td></tr>
+<tr><td><span class="tier t-s" style="font-size:0.72em;padding:3px 8px;">S</span></td><td>장도릉</td><td>도교</td><td>수억</td><td>시스템형 만능 + 수억 도교도 보정</td></tr>
+<tr><td><span class="tier t-s" style="font-size:0.72em;padding:3px 8px;">S</span></td><td>알 할라지</td><td>수피즘</td><td>수천만</td><td>데미지 역전 + 파나. 맞으면서 이김</td></tr>
+<tr><td><span class="tier t-s" style="font-size:0.72em;padding:3px 8px;">S</span></td><td>파드마삼바바</td><td>티베트 불교</td><td>2천만</td><td>부처의 실전 버전. 분노존으로 킬 디버프 최소화</td></tr>
+<tr><td><span class="tier t-s" style="font-size:0.72em;padding:3px 8px;">S</span></td><td>마니</td><td>마니교</td><td>~0</td><td>빛 추출(존재 해체). 신도 없으나 능력이 상쇄</td></tr>
+<tr><td><span class="tier t-s" style="font-size:0.72em;padding:3px 8px;">S</span></td><td>셰이크 아디</td><td>야지디교</td><td>50-100만</td><td>불 지배 + 불 소거. 74차례 학살의 분노</td></tr>
+<tr><td><span class="tier t-s" style="font-size:0.72em;padding:3px 8px;">S</span></td><td>아디 샹카라</td><td>힌두교</td><td>수억</td><td>전투 전제의 무효화 + 빙의. 올인 캐릭</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A+</span></td><td>모세</td><td>유대교</td><td>1,500만</td><td>10재앙 광역. 채널링 의존</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A+</span></td><td>세례 요한</td><td>만다이교</td><td>10만</td><td>물 지배 + 정화. 예수·셰이크 아디 대립</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A+</span></td><td>최제우</td><td>천도교</td><td>100-300만</td><td>지기 강림 + 인내천 메타</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A+</span></td><td>나카야마 미키</td><td>천리교</td><td>200만</td><td>신이 거주하는 사당. 10창조 섭리. 유일한 여성</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A+</span></td><td>톤파 쉔랍</td><td>본교</td><td>10만</td><td>부처 + 샤먼 + 악마 실전</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A+</span></td><td>구루 나낙</td><td>시크교</td><td>3천만</td><td>전사-성자. 화력 부족, 의지로 보완</td></tr>
+<tr><td><span class="tier t-a" style="font-size:0.72em;padding:3px 8px;">A</span></td><td>조로아스터</td><td>조로아스터교</td><td>10-20만</td><td>선악 명분. 전투력 부족</td></tr>
+<tr><td><span class="tier t-b" style="font-size:0.72em;padding:3px 8px;">B+</span></td><td>바하울라</td><td>바하이교</td><td>500-800만</td><td>전투 거부 가능성</td></tr>
+<tr><td><span class="tier t-x" style="font-size:0.72em;padding:3px 8px;">탈락</span></td><td>마하비라</td><td>자이나교</td><td>500만</td><td>전지. 절대 안 싸움. 가장 비극적 존재</td></tr>
+</table>
+
+<div class="sep">· · ·</div>
+
+<!-- ═══ PART 3: THE WAR ═══ -->
+<div class="part"><h2>PART 3 — 초대전쟁</h2><div class="desc">비극적 부조리 앞에서, 각 존재가 어떤 선택을 하는가.</div></div>
+
+<div class="act">
+  <div class="act-title">프롤로그: 소환</div>
+  <p>빛도 어둠도 아닌 무언가가 20개의 의식을 잡아당긴다. 크리슈나는 드와라카의 궁전에서, 예수는 빛 속에서, 부처는 보리수 아래에서, 무함마드는 메디나에서 — 각자의 시간, 각자의 공간에서 뜯겨 나온다.</p>
+  <p>무한히 넓은 전장. 하늘은 없고 땅은 있다. 빛의 근원도 없는데 모든 것이 보인다. 20명이 서로를 본다. 규칙이 새겨진다. 말이 아니라 존재 자체에.</p>
+  <p>0.3초의 침묵.</p>
+  <p>마하비라가 가장 먼저 반응한다. 눈을 감지 않고 — 오히려 더 크게 뜨고 — 앉는다. 케발라 갸나가 작동한다. 이 전쟁의 모든 경우의 수를, 모든 결말을, 모든 죽음을 동시에 본다. 그리고 아무것도 하지 않기로 한다. 결정이라기보다 — 존재방식의 확인이다.</p>
+  <p>바하울라가 고개를 숙인다. "이 현현자들은 모두 같은 신의 거울이다. 거울이 거울을 깨뜨리는 것은..." 말을 잇지 못한다.</p>
+  <p>나머지 18명의 눈이 움직이기 시작한다.</p>
+</div>
+
+<div class="act">
+  <div class="act-title">제1막: 첫 번째 움직임</div>
+  <div class="act-sub">전장을 읽는 속도가 이 전쟁의 첫 번째 능력이다.</div>
+
+  <p>가장 먼저 움직이는 것은 무함마드다. 바드르의 아침처럼. 적의 수와 위치를 파악하고, 지형을 읽고, 가장 위험한 적을 식별한다. 칼을 뽑는다. 20억의 무게가 그의 손에 실려 있다. 수십 번의 전투를 살아남은 몸이 기억하는 것이다. 그가 전장을 본능으로 읽는 데 걸리는 시간은 이 로스터의 누구보다 짧다.</p>
+  <p>그러나 무함마드가 가장 먼저 느끼는 시선은 — 알 할라지의 것이다. 바그다드의 교수대에서 지었던 바로 그 미소.</p>
+  <blockquote>"오랜만입니다, 선지자여."</blockquote>
+  <p>두 번째로 움직이는 것은 크리슈나다. 급하지 않다. 수다르샤나를 손에 올리고 전장 전체를 읽는다. 쿠루크셰트라의 전략가. 먼저 싸우지 않는다. 먼저 <em>설계한다.</em> 누구와 누구를 부딪히고, 어느 시점에 자신이 개입할지.</p>
+  <p>세 번째 — 장도릉이 부적을 꺼낸다. 감정 없이. 결계를 치고, 12신장을 소환한다. 수억 도교도의 신앙이 부적에 힘을 싣는다.</p>
+  <p>네 번째 — 구루 나낙이 키르판을 뽑는다. 초자연 화력은 없다. 3천만의 무게와 단검 하나. 그것으로 충분하다고 믿는 존재.</p>
+  <p>부처가 서 있다. 타심통이 19명의 마음을 동시에 읽는다. 크리슈나의 냉정한 설계, 예수의 찢어지는 고뇌, 무함마드의 단호한 결의, 알 할라지의 기이한 평화, 마하비라의 침묵하는 비명. 부처의 눈에는 — 처음으로 — 흔들림이 있다.</p>
+</div>
+
+<div class="act">
+  <div class="act-title">제2막: 불과 물</div>
+  <div class="act-sub">물리 법칙이 아니라 신학이 충돌한다.</div>
+
+  <p>셰이크 아디가 세례 요한을 향해 걸어간다. 멜렉 타우스의 불이 손에서 피어오른다. 74차례의 학살을 겪은 민족의 수호자가 — 이번에는 지킨다.</p>
+  <p>세례 요한은 천상수(마야 하이야)를 소환한다. 전장에 강은 없지만, 요르단강의 물이 빛의 세계에서 솟아오른다.</p>
+  <p>불과 물이 충돌한다. 증기가 아니라 — 빛이 튄다. 전장의 반은 물이고, 반은 불이다.</p>
+  <p>세례 요한의 시선이 잠깐 예수를 향한다. 기독교에서는 선구자였지만, 만다이교에서 예수는 므쉬하 크다바(거짓 메시아)다. 그러나 지금은 불의 존재가 먼저다.</p>
+
+  <div class="box box-clash">
+    <div class="box-title">원소 대결: 불 vs 물</div>
+    <p style="margin:0; font-size:0.9em;">셰이크 아디: 지옥의 불을 끈 불 = 신이 만든 불도 소거 가능.<br>세례 요한: 빛의 세계에서 오는 물 = 모든 물질성을 정화(해체).<br>둘 다 상대의 원소를 소거할 수 있어 소모전이 된다. 신도 수는 세례 요한(10만) < 셰이크 아디(50-100만). 지속전에서 셰이크 아디가 유리하지만, 세례 요한에게는 "마지막 10만"이라는 절박함이 있다.</p>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-title">제3막: 이단자의 피</div>
+  <div class="act-sub">같은 알라를 부르는 두 존재가 서로를 벤다.</div>
+
+  <p>알 할라지가 팔을 벌린다.</p>
+  <blockquote>"오십시오. 베십시오. 나는 이미 죽어본 사람입니다."</blockquote>
+  <p>무함마드가 벤다. 알 할라지의 팔이 잘린다. 피가 바닥에 아랍어로 글자를 쓴다 — الحق. 알 하끄. 진리. 알라의 99개 이름 중 하나.</p>
+  <p>알 할라지가 웃는다. 파나의 상태 — 자아가 없으므로 고통도 없다. 두 번째로 벤다. 다른 팔. 빛이 새어 나온다 — 파괴될수록 드러나는 신성.</p>
+  <p>무함마드가 알 할라지를 완전히 죽이려면, 자기 안의 무언가를 먼저 죽여야 한다. "내가 베고 있는 것이 정말 이단자인가, 아니면 알라의 또 다른 발현인가?"</p>
+  <p>부처의 타심통이 무함마드의 마음 깊은 곳에서 읽는 것이 있다 — <em>확신의 균열.</em> 부처는 이것을 읽고, 아무에게도 말하지 않는다.</p>
+
+  <div class="box box-phil">
+    <div class="box-title">신성 모독의 역설</div>
+    <p style="margin:0; font-size:0.9em;">정통이 이단을 죽일 때, 이단의 피가 신의 이름을 쓴다면 — 진짜 신성 모독은 어느 쪽인가? 체제가 정한 것인가, 신이 정한 것인가.</p>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-title">제4막: 힌두교의 거울</div>
+  <div class="act-sub">같은 종교의 두 대답이 전장 위에서 충돌한다.</div>
+
+  <p>크리슈나가 아디 샹카라를 본다. 자신의 바가바드 기타를 주석한 인간.</p>
+  <p>"샹카라. 세계가 환상이라면, 12억 신도의 죽음도 환상인가?"</p>
+  <p>"환상이오. 그러나 환상 안에서의 의무는 실재하오. <em>당신이 아르주나에게 가르친 것처럼.</em>"</p>
+  <p>크리슈나가 웃는다. 자신의 가르침이 자신에게 되돌아왔다.</p>
+  <p>"그러면 싸우시오."</p>
+  <p>"싸우겠소. 다만 — 당신을 상대로는 아니오. 아직은."</p>
+  <p>아디 샹카라의 시선이 예수를 향한다. 파라카야 프라베샤의 대상. 가장 강력한 몸을 가졌으면서 가장 망설이는 존재. 크리슈나는 방해하지 않는다. 재림 폼의 예수가 내부에서 무너지면 크리슈나에게 유리하다. 그러나 부처의 타심통이 이 계략을 읽고 있다. 크리슈나는 그것도 안다. 그래서 부처에게 의도적으로 가짜 전략을 흘린다.</p>
+  <p><strong>전지 vs 전지의 정보전이 시작된다.</strong></p>
+</div>
+
+<div class="act">
+  <div class="act-title">제5막: 같은 하늘, 다른 도</div>
+  <div class="act-sub">같은 땅에서 태어난 두 존재가 같은 언어로 기도하면서 부딪힌다.</div>
+
+  <p>강증산이 천지공사를 시작한다. 붓을 들고 쓴다 — 이 전쟁의 도수를 재편한다.</p>
+  <p>최제우가 21자 주문을 외기 시작한다. "至氣今至願爲大降..."</p>
+  <p>같은 뿌리에서 갈라진 가지. 적이 아니다. 그러나 같은 편도 아니다. 둘 다 조선의 민중을 구하려 했고, 둘 다 처형당했거나 일찍 죽었고, 둘 다 자기 사람을 지키려 싸우고 있다. 목적이 같은데 수단이 다르다.</p>
+  <p>강증산이 쓴다 — 최제우의 주문이 작동하지 않는 도수를. 최제우의 지기가 멈추지 않는다. 도수와 지기가 충돌한다.</p>
+
+  <div class="box box-clash">
+    <div class="box-title">사상 충돌: 인내천 vs 상제 강세</div>
+    <p style="margin:0; font-size:0.9em;">최제우: "사람 안에 하늘이 있다." → 신은 내부에서 깨어난다.<br>강증산: "나는 그 하늘 자체가 내려온 것이다." → 신은 외부에서 온다.<br>이 대결의 결과가 "신은 어디에 있는가"에 대한 전장 위의 답을 제시한다.</p>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-title">제6막: 목자의 딜레마</div>
+  <div class="act-sub">예수가 운다. 그리고 아디 샹카라가 움직인다.</div>
+
+  <p>재림 폼의 눈에서 불꽃과 눈물이 동시에 흐른다.</p>
+  <blockquote>"아버지, 이 잔을 내게서 거두어 주십시오."</blockquote>
+  <p>세례 요한의 천상수가 예수를 향한다 — "정화하겠다, 거짓 메시아." 예수가 "요한"이라 부르고 충격파를 날린다. 재림 폼의 첫 번째 공격. 자기를 죽이려 온 선구자를 향해.</p>
+  <p>이 순간 아디 샹카라가 파라카야 프라베샤를 발동한다. 예수가 감정에 흔들리는 틈. 예수의 내면에서 두 개의 의식이 충돌한다 — "원수를 사랑하라"는 예수와 "이것은 환상이다"라는 아디 샹카라.</p>
+  <p>여기서 규칙이 이중으로 물린다. 예수가 빙의당해 무력화되면 제2규칙에 의해 24억이 영구 사망. 빙의에 저항하느라 전투 불능이 되어 누적 5일을 넘기면 제5규칙에 의해 영구 소멸. <strong>아디 샹카라의 빙의 시도가 예수에게 교리적·규칙적·존재적 삼중 딜레마를 부과한다.</strong></p>
+  <p>24억의 무게가 예수를 짓누른다. 가장 많은 신도가 가장 큰 족쇄가 되는 역설.</p>
+</div>
+
+<div class="act">
+  <div class="act-title">제7막: 동맹의 태동</div>
+  <div class="act-sub">전쟁이 길어지면서, 사상이 만나는 지점에서 협력이 자란다.</div>
+
+  <div class="box box-ally">
+    <div class="box-title">깨달음 동맹: 부처 + 파드마삼바바 + 톤파 쉔랍</div>
+    <p style="margin:0; font-size:0.9em;">"깨달음" 계열 3존재. "누가 먼저인가"의 긴장이 있지만, 파드마삼바바가 중재 — "먼저건 나중이건, 깨달음은 하나입니다." 부처의 타심통(정보) + 파드마삼바바의 분노존(전투) + 톤파 쉔랍의 기상 조작(보조). 합산 신도 약 5.2억.</p>
+  </div>
+
+  <div class="box box-ally">
+    <div class="box-title">아브라함 동맹: 모세 + 무함마드</div>
+    <p style="margin:0; font-size:0.9em;">같은 야훼/알라를 모시는 두 전사. 모세의 10재앙(광역) + 무함마드의 실전 전술(근접). 합산 신도 약 20.15억. 예수는 아디 샹카라의 빙의와 싸우느라 합류 불가.</p>
+  </div>
+
+  <div class="box box-ally">
+    <div class="box-title">빛의 동맹: 마니 + 조로아스터</div>
+    <p style="margin:0; font-size:0.9em;">"빛 vs 어둠" 사상 공유. 마니의 빛 조종 + 조로아스터의 아후라 마즈다 채널링 = 빛 속성 극대화. 조로아스터 단독 A급이 마니와 합치면 S+. 신도 합산 20만 미만이지만 시너지가 상쇄.</p>
+  </div>
+
+  <p>구루 나낙이 홀로 선다. "힌두도 없고 무슬림도 없다"는 교리가 어떤 진영도 허용하지 않는다. 나카야마 미키도 홀로 — 천리왕명은 "원래의 신"이라 다른 신의 하위에 서지 않는다. 셰이크 아디는 세례 요한과의 원소 전쟁에 묶여 있다.</p>
+  <p>동맹이 형성되면서 전쟁의 구도가 바뀐다. 개인전에서 진영전으로. 그러나 동맹 안에도 균열은 있다 — 같은 편이면서 궁극적으로는 적이다. 마지막에는 한 종교만 살아남으니까.</p>
+</div>
+
+<div class="act">
+  <div class="act-title">제8막: 빛과 어머니</div>
+  <div class="act-sub">세 가지 빛이 전장에서 충돌한다.</div>
+
+  <p>마니-조로아스터 동맹이 빛을 집속한다. 순수한 빛의 에너지가 전장을 가로지른다. 그 빛이 셰이크 아디의 불과 만나는 순간 — 둘 다 "빛" 속성이다. 마니교의 빛(물질에서 해방되는 빛), 멜렉 타우스의 불(신성한 불), 세례 요한의 물에 반사되는 빛. 세 가지 빛이 간섭하며 에너지 폭풍을 일으킨다.</p>
+  <p>이 혼돈 속에서 나카야마 미키가 움직인다. 천리왕명이 말한다: <em>"이것은 원래의 신이 원한 세계가 아니다."</em></p>
+  <p>절단의 섭리가 장도릉의 결계를 가른다. 부적(인간이 신의 힘을 빌려 쓴 것) vs 신필(신이 직접 쓴 것). 권위의 차이. 장도릉이 뇌법으로 대응한다. 연결의 섭리가 번개와 미키의 몸의 연결을 끊는다. 번개가 관통하되 데미지가 전달되지 않는다.</p>
+  <p>40세까지 평범한 농가의 아내였던 여성이 — 그 안의 신이 — 도교의 천사와 맞서 싸운다. 20명 중 유일한 여성이 누구에게도 지지 않는다.</p>
+</div>
+
+<div class="act">
+  <div class="act-title">제9막: 전지자의 형벌</div>
+  <div class="act-sub">모든 것을 아는 자의 고통은, 모든 것을 겪는 자의 고통과 같다.</div>
+
+  <p>전쟁이 진행되는 동안, 마하비라는 앉아서 모든 것을 본다.</p>
+  <p>크리슈나의 진짜 전략을. 아디 샹카라의 빙의 결과를. 깨달음 동맹의 균열을. 강증산의 천지공사가 어디까지 작동할지를. 이 전쟁의 최종 승자를.</p>
+  <p>그리고 500만 신도가 한 명씩 쓰러지는 것을.</p>
+  <p>자이나교의 어머니가 아이의 손을 잡고 있다. 아이의 손이 차가워진다. 어머니의 눈에서 빛이 사라진다. 마하비라는 이것을 전부 본다. 동시에. 500만 명 전원의 마지막 순간을.</p>
+  <p>그래도 일어나지 않는다.</p>
+  <p>누구도 마하비라를 공격하지 않는다. 싸우지 않는 상대를 죽일 이유가 없다. 그리고 다른 존재들이 모르는 것이 하나 있다 — <strong>마하비라는 이 전쟁의 결말을 이미 알고 있다.</strong> 누가 이기고, 누가 죽고, 어떤 동맹이 배신하는지를. 처음부터. 전부.</p>
+  <p>그것을 알면서도 아무에게도 말하지 않는다. 말하는 것조차 개입이기 때문이다. 개입은 카르마를 만들고, 카르마는 고통을 만든다. 영겁에 걸쳐.</p>
+  <p><em>이 전쟁에서 가장 무거운 짐은 칼이 아니라 앎이다.</em></p>
+</div>
+
+<div class="act">
+  <div class="act-title">제10막: 존재의 무게</div>
+  <div class="act-sub">첫 번째 죽음이 다가온다.</div>
+
+  <p>아직 아무도 죽지 않았다. 그러나 전장의 공기가 달라졌다.</p>
+  <p>크리슈나가 수다르샤나를 던질 타이밍을 재고 있다. 대상 — 강증산. 천지공사가 신급에 작동한다면 크리슈나의 운명까지 재편당한다. 그 가능성을 사전에 제거해야 한다.</p>
+  <p>부처의 타심통이 이 의도를 읽는다. 강증산을 구해야 하는가? 불교의 존재가 아니다. 그러나 한 존재가 소멸되는 것을 알면서 방관하는 것은 자비인가?</p>
+  <p><strong>부처의 첫 번째 선택이 다가온다.</strong> 이 선택이 부처의 능력이 유지되는지 붕괴하는지를 결정한다.</p>
+  <p>전장의 한쪽에서 파드마삼바바가 분노존 형태로 변한다. 온화한 스승의 얼굴이 사라지고, 분노한 파괴자가 나타난다. 바즈라(금강저)가 빛난다.</p>
+  <blockquote>"세존이시여. 당신이 못 하시겠다면 — 제가 하겠습니다."</blockquote>
+  <p>스승과 제자의 관계가 전장 위에서 뒤집어진다. 할 수 없는 스승과, 할 수 있는 제자.</p>
+  <p>이 순간이 이 전쟁의 분기점이다. 부처가 어떤 선택을 하는가에 따라 — 깨달음 동맹의 형태가 바뀌고, 크리슈나의 전략이 수정되고, 강증산의 생사가 결정되고, 전쟁 전체의 흐름이 갈라진다.</p>
+
+  <div class="box box-phil">
+    <div class="box-title">이 전쟁이 묻는 질문</div>
+    <p style="margin:0; font-size:0.9em;">각 존재의 "존재방식"이 그대로 전투 방식이 되었다. 크리슈나의 다르마(의무), 예수의 아가페(사랑), 부처의 카루나(자비), 무함마드의 지하드(분투), 알 할라지의 파나(소멸), 마하비라의 아힘사(비폭력).<br><br>평생을 걸어온 길이 칼이 되거나, 방패가 되거나, 족쇄가 되었다.<br><br><em>그리고 가장 무거운 족쇄가 가장 깊은 진리일 수 있다는 것을</em> 마하비라가 증명하고 있다.</p>
+  </div>
+</div>
+
+<!-- ═══ ENDING ═══ -->
+<div class="ending">
+  <p>이 전쟁은 하루에 끝나지 않는다.</p>
+  <div class="divider"></div>
+  <p>크리슈나는 설계한다 — 전쟁이 진짜라서.</p>
+  <p>예수는 울면서 싸운다 — 양을 사랑하기 때문에.</p>
+  <p>부처는 한 번도 하지 않은 것을 하려 한다.</p>
+  <p>무함마드는 처음부터 끝까지 인간으로서 칼을 든다.</p>
+  <p>알 할라지는 잘리면서 미소 짓는다.</p>
+  <p>강증산은 도수를 다시 짠다. 최제우는 하늘을 부른다.</p>
+  <p>마니는 빛을 모으고, 장도릉은 부적을 태운다.</p>
+  <p>나카야마 미키 안의 신은 어머니의 분노로 일어선다.</p>
+  <p>구루 나낙은 키르판 하나로 뛰어든다.</p>
+  <p>마하비라는 앉아서 모든 것을 본다. 결말까지.</p>
+  <div class="divider"></div>
+  <p><em>비극적 부조리 앞에서, 각 존재가 어떤 선택을 하는가.</em></p>
+  <p><em>그 선택이 — 그 존재 자체를 정의한다.</em></p>
+  <p class="last">이 전쟁의 결말은 — 아직 쓰이지 않았다.</p>
+  <p class="cont">초대전쟁은 계속된다.</p>
+</div>
+
+</div>
+
+<script>
+// ─── THEME TOGGLE ───
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+
+// ─── CLICK TOOLTIPS ───
+function toggleTip(el) {
+  // Close all other tips first
+  document.querySelectorAll('.term.active').forEach(t => {
+    if (t !== el) t.classList.remove('active');
+  });
+  el.classList.toggle('active');
+}
+
+// Close tooltips when clicking elsewhere
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.term')) {
+    document.querySelectorAll('.term.active').forEach(t => t.classList.remove('active'));
+  }
+});
+</script>
+
+</body>
+</html>
